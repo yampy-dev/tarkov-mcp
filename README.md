@@ -21,6 +21,14 @@ npm run build
 npm start
 ```
 
+## Testing
+
+```bash
+npm test
+```
+
+Tests run against a stubbed API, so they need no network access.
+
 ### Claude Code / Claude Desktop config
 
 Add to your MCP server config (`claude_desktop_config.json` or the equivalent for Claude Code):
@@ -44,6 +52,7 @@ Add to your MCP server config (`claude_desktop_config.json` or the equivalent fo
 | `TARKOV_GAME_MODE` | `regular` | One of `regular`, `pve`, `pvp-season` |
 | `TARKOV_LANG` | `en` | One of the API's supported language codes |
 | `TARKOV_CACHE_TTL_MS` | `3600000` (1 hour) | How long cached bulk datasets stay fresh |
+| `TARKOV_TIMEOUT_MS` | `60000` (1 minute) | How long to wait for one API request |
 
 Every tool also accepts optional per-call `gameMode`/`lang` overrides.
 

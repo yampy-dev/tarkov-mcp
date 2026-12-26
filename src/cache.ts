@@ -34,8 +34,15 @@ export async function getResolvedData(name: string, gameMode: GameMode, lang: La
   const promise = (async () => {
     const [envelope, translations] = await Promise.all([
       fetchEndpoint(name, gameMode),
-      fetchTranslations(name, gameMode, lang).catch(() => ({})),
+      fetchTranslations(name, gameMode, lang).catch((error: unknown) => ({ error })),
     ]);
+    if ("error" in translations) {
+      // Endpoints with nothing to translate (barters, crafts) have no dictionary and 404 by design.
+      // Anywhere else, fail instead of caching untranslated keys for a whole TTL.
+      if (envelope.translations?.length) throw translations.error;
+      cache.set(key, { data: envelope.data, fetchedAt: Date.now() });
+      return envelope.data;
+    }
     const resolved = resolveTranslations(envelope.data, translations);
     cache.set(key, { data: resolved, fetchedAt: Date.now() });
     return resolved;

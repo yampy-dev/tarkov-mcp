@@ -16,6 +16,13 @@ async function summarize(task: JsonRecord, traderNames: Map<string, string>) {
   };
 }
 
+/** True if the task's primary map, or the map of any single objective, is the given one. */
+function takesPlaceOn(task: JsonRecord, mapId: string): boolean {
+  if (task.map === mapId) return true;
+  const objectives = Array.isArray(task.objectives) ? (task.objectives as JsonRecord[]) : [];
+  return objectives.some((o) => Array.isArray(o.maps) && o.maps.includes(mapId));
+}
+
 export function registerTaskTools(server: McpServer): void {
   server.registerTool(
     "search_tasks",
@@ -27,7 +34,7 @@ export function registerTaskTools(server: McpServer): void {
       inputSchema: {
         query: z.string().optional().describe("Substring to match against task name."),
         trader: z.string().optional().describe("Filter to tasks given by this trader (id or name)."),
-        map: z.string().optional().describe("Filter to tasks that take place on this map (id or name)."),
+        map: z.string().optional().describe("Filter to tasks with at least one objective on this map (id or name)."),
         limit: z.number().int().min(1).max(100).default(20).describe("Maximum number of results."),
         gameMode: gameModeParam,
         lang: langParam,
@@ -58,7 +65,7 @@ export function registerTaskTools(server: McpServer): void {
 
       const results = searchCollection(tasks, query, limit, (task) => {
         if (traderId && task.trader !== traderId) return false;
-        if (mapId && task.map !== mapId) return false;
+        if (mapId && !takesPlaceOn(task, mapId)) return false;
         return true;
       });
 
@@ -75,7 +82,7 @@ export function registerTaskTools(server: McpServer): void {
       title: "Get task",
       description:
         "Get full detail for one task/quest by id or name: objectives, requirements, rewards, and failure " +
-        "outcomes. Trader/item/map ids referenced within the result are resolved to names.",
+        "outcomes. Trader/item/map/task ids referenced within the result are resolved to names.",
       inputSchema: {
         idOrName: z.string().describe("Task id or name."),
         gameMode: gameModeParam,

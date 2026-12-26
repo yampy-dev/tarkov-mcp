@@ -81,7 +81,7 @@ export function findByIdOrName(collection: Map<string, JsonRecord>, idOrName: st
   return undefined;
 }
 
-/** Builds a global id->name map across items/traders/maps/hideout, used to enrich cross-referenced ids in tool output. */
+/** Builds a global id->name map across items/traders/maps/hideout/tasks, used to enrich cross-referenced ids in tool output. */
 export async function buildGlobalNameMap(gameMode: GameMode, lang: Lang): Promise<Map<string, string>> {
   const names = new Map<string, string>();
   const collections = await Promise.all(GLOBAL_NAME_SOURCES.map((name) => getCollection(name, gameMode, lang)));
