@@ -4,9 +4,15 @@ function apiBase(): string {
   return (process.env.TARKOV_API_BASE ?? "https://json.tarkov.dev").replace(/\/+$/, "");
 }
 
+function timeoutMs(): number {
+  const raw = Number(process.env.TARKOV_TIMEOUT_MS);
+  return Number.isFinite(raw) && raw > 0 ? raw : 60_000;
+}
+
 async function fetchJson(path: string): Promise<JsonValue> {
   const url = `${apiBase()}${path}`;
-  const res = await fetch(url);
+  // The signal also covers reading the body, so a stalled download fails too.
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs()) });
   if (!res.ok) {
     throw new Error(`Tarkov API request failed (${res.status} ${res.statusText}): ${url}`);
   }

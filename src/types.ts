@@ -44,4 +44,4 @@ export const ENDPOINT_SPECS: Record<string, EndpointSpec> = {
 };
 
 /** Endpoints whose global id->name map is used to enrich cross-referenced ids found in other records. */
-export const GLOBAL_NAME_SOURCES = ["items", "traders", "maps", "hideout"] as const;
+export const GLOBAL_NAME_SOURCES = ["items", "traders", "maps", "hideout", "tasks"] as const;

@@ -4,7 +4,7 @@
   "description": "MCP server for querying live Escape from Tarkov game data via json.tarkov.dev",
   "main": "dist/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run build && node --test",
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsc --watch"
